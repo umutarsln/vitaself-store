@@ -1,4 +1,12 @@
-import { visibleProducts, type Product } from '@/lib/products'
+import type { Lang } from '@/lib/i18n/types'
+import {
+  FLAT_SHIPPING,
+  FREE_SHIPPING_THRESHOLD,
+  copy,
+  visibleProducts,
+  type Product,
+} from '@/lib/products'
+import { PRODUCTS_PAGE_SEO, localizedPath, productSeo } from '@/lib/seo'
 import { absoluteUrl, seller, siteConfig } from '@/lib/site'
 
 type JsonLdProps = {
@@ -10,7 +18,7 @@ export function JsonLd({ data }: JsonLdProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
     />
   )
 }
@@ -49,59 +57,95 @@ export function HomeJsonLd() {
   )
 }
 
-/** Ürün detay Product şeması. */
-export function ProductJsonLd({ product }: { product: Product }) {
-  const variant = product.variants[0]
-  const data = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.title.en,
-    description: product.description.en,
-    image: product.images.map((image) => absoluteUrl(image.url)),
-    sku: product.handle,
-    brand: {
-      '@type': 'Brand',
-      name: product.vendor,
+/** Kargo ücreti ve iade koşulu — /legal/shipping sayfasıyla aynı olmalı. */
+function offerPolicies(priceTry: number) {
+  const shippingRate = priceTry >= FREE_SHIPPING_THRESHOLD.try ? 0 : FLAT_SHIPPING.try
+  return {
+    shippingDetails: {
+      '@type': 'OfferShippingDetails',
+      shippingRate: { '@type': 'MonetaryAmount', value: shippingRate, currency: 'TRY' },
+      shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'TR' },
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: product.rating.value,
-      reviewCount: product.rating.count,
-    },
-    offers: {
-      '@type': 'Offer',
-      url: absoluteUrl(`/products/${product.handle}`),
-      priceCurrency: 'TRY',
-      price: variant.price.try,
-      availability: variant.availableForSale
-        ? 'https://schema.org/InStock'
-        : 'https://schema.org/OutOfStock',
-      seller: {
-        '@type': 'Organization',
-        name: seller.brand,
-      },
+    hasMerchantReturnPolicy: {
+      '@type': 'MerchantReturnPolicy',
+      applicableCountry: 'TR',
+      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+      merchantReturnDays: 14,
+      returnMethod: 'https://schema.org/ReturnByMail',
+      merchantReturnLink: absoluteUrl('/legal/shipping'),
     },
   }
+}
 
-  return <JsonLd data={data} />
+/**
+ * Ürün detay Product + Breadcrumb şeması.
+ * Doğrulanabilir müşteri yorumu olmadan aggregateRating eklenmez (Google kuralı).
+ */
+export function ProductJsonLd({ product, lang }: { product: Product; lang: Lang }) {
+  const variant = product.variants[0]
+  const url = absoluteUrl(localizedPath(`/products/${product.handle}`, lang))
+  const name = copy(product.title, lang)
+
+  return (
+    <JsonLd
+      data={[
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: `Vitaself ${name}`,
+          description: productSeo(product, lang).description,
+          image: product.images.map((image) => absoluteUrl(image.url)),
+          sku: product.handle,
+          category: copy(product.category, lang),
+          brand: { '@type': 'Brand', name: product.vendor },
+          offers: {
+            '@type': 'Offer',
+            url,
+            priceCurrency: 'TRY',
+            price: variant.price.try,
+            itemCondition: 'https://schema.org/NewCondition',
+            availability: variant.availableForSale
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+            seller: { '@type': 'Organization', name: seller.brand },
+            ...offerPolicies(variant.price.try),
+          },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: PRODUCTS_PAGE_SEO[lang].title,
+              item: absoluteUrl(localizedPath('/products', lang)),
+            },
+            { '@type': 'ListItem', position: 2, name, item: url },
+          ],
+        },
+      ]}
+    />
+  )
 }
 
 /** Koleksiyon sayfası ItemList şeması. */
-export function CollectionJsonLd() {
+export function CollectionJsonLd({ lang }: { lang: Lang }) {
   return (
     <JsonLd
       data={{
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: 'Vitaself formulas',
-        url: absoluteUrl('/products'),
+        name: PRODUCTS_PAGE_SEO[lang].title,
+        url: absoluteUrl(localizedPath('/products', lang)),
+        inLanguage: lang,
         mainEntity: {
           '@type': 'ItemList',
           itemListElement: visibleProducts.map((product, index) => ({
             '@type': 'ListItem',
             position: index + 1,
-            url: absoluteUrl(`/products/${product.handle}`),
-            name: product.title.en,
+            url: absoluteUrl(localizedPath(`/products/${product.handle}`, lang)),
+            name: copy(product.title, lang),
           })),
         },
       }}

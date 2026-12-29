@@ -9,10 +9,19 @@ import { ProductJsonLd } from '@/components/seo/json-ld'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { getCatalogProduct, getStaticProductHandles } from '@/lib/catalog'
+import { LANGS } from '@/lib/i18n/config'
+import type { Lang } from '@/lib/i18n/types'
+import { copy } from '@/lib/products'
+import { pageMetadata, productSeo, requestLang } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site'
 
 type ProductPageProps = {
   params: Promise<{ handle: string }>
+}
+
+/** Her dil için değer üretir. */
+function forEachLang(build: (lang: Lang) => string): Record<Lang, string> {
+  return Object.fromEntries(LANGS.map((lang) => [lang, build(lang)])) as Record<Lang, string>
 }
 
 /** Statik PDP route parametrelerini üretir. */
@@ -25,34 +34,20 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const { handle } = await params
   const product = await getCatalogProduct(handle)
   if (!product) {
-    return { title: 'Product not found' }
+    return { title: 'Ürün bulunamadı', robots: { index: false } }
   }
 
-  const title = product.title.en
-  const description = product.description.en
-  const image = absoluteUrl(product.featuredImage.url)
-  const url = absoluteUrl(`/products/${product.handle}`)
+  const lang = await requestLang()
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/products/${product.handle}`,
+  return pageMetadata({
+    ...productSeo(product, lang),
+    lang,
+    path: `/products/${product.handle}`,
+    image: {
+      url: product.shareImage ?? absoluteUrl(product.featuredImage.url),
+      alt: copy(product.title, lang),
     },
-    openGraph: {
-      type: 'website',
-      title: `${title} — Vitaself`,
-      description,
-      url,
-      images: [{ url: image, alt: product.featuredImage.altText }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${title} — Vitaself`,
-      description,
-      images: [image],
-    },
-  }
+  })
 }
 
 /** Ürün detay sayfası — galeri, satın alma, related. */
@@ -66,20 +61,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
   return (
     <>
-      <ProductJsonLd product={product} />
+      <ProductJsonLd product={product} lang={await requestLang()} />
       <DocumentLang
-        titles={{
-          en: `${product.title.en} — Vitaself`,
-          tr: `${product.title.tr} — Vitaself`,
-          de: `${product.title.de ?? product.title.en} — Vitaself`,
-          ru: `${product.title.ru ?? product.title.en} — Vitaself`,
-        }}
-        descriptions={{
-          en: product.description.en,
-          tr: product.description.tr,
-          de: product.description.de ?? product.description.en,
-          ru: product.description.ru ?? product.description.en,
-        }}
+        titles={forEachLang((item) => `${productSeo(product, item).title} — Vitaself`)}
+        descriptions={forEachLang((item) => productSeo(product, item).description)}
       />
       <SiteHeader />
       <main>

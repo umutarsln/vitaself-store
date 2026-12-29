@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { visibleProducts } from '@/lib/products'
+import { languageAlternates } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site'
 
 /** Site sitemap’i — checkout gibi noindex sayfalar hariç. */
@@ -7,7 +8,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: absoluteUrl('/'), lastModified: now, changeFrequency: 'weekly', priority: 1 },
-    { url: absoluteUrl('/products'), lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    {
+      url: absoluteUrl('/products'),
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+      alternates: { languages: languageAlternates('/products') },
+    },
     { url: absoluteUrl('/legal/privacy'), lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
     { url: absoluteUrl('/legal/terms'), lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
     { url: absoluteUrl('/legal/distance-sales'), lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
@@ -25,6 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.8,
+    alternates: { languages: languageAlternates(`/products/${product.handle}`) },
   }))
 
   return [...staticRoutes, ...productRoutes]

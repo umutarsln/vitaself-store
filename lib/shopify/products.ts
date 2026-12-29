@@ -11,6 +11,8 @@ type CatalogQueryResult = {
       id: string
       handle: string
       description: string
+      seo: { title: string | null; description: string | null }
+      featuredImage: { url: string } | null
       variants: {
         nodes: Array<{
           id: string
@@ -33,6 +35,8 @@ const CATALOG_QUERY = `query Catalog($after: String) {
       id
       handle
       description
+      seo { title description }
+      featuredImage { url(transform: { maxWidth: 1200, preferredContentType: JPG }) }
       variants(first: 1) {
         nodes {
           id
@@ -79,6 +83,9 @@ export async function loadCommerce(options?: { fresh?: boolean }): Promise<Comme
           compareAtTry: variant.compareAtPrice ? Number(variant.compareAtPrice.amount) : null,
           availableForSale: variant.availableForSale,
           descriptionTr: node.description.trim() || null,
+          seoTitleTr: node.seo.title?.trim() || null,
+          seoDescriptionTr: node.seo.description?.trim() || null,
+          shareImage: node.featuredImage?.url ?? null,
         }
       }
 

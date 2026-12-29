@@ -4,47 +4,37 @@ import { CollectionJsonLd } from '@/components/seo/json-ld'
 import { ProductGrid } from '@/components/shop/product-grid'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { absoluteUrl, siteConfig } from '@/lib/site'
+import { PRODUCTS_PAGE_SEO, pageMetadata, requestLang } from '@/lib/seo'
+import { absoluteUrl } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'Shop clinical formulas',
-  description:
-    'Browse the Vitaself line: Magnesium Complex, Omega-3, Multivitamin for Men & Women, and Glucosamine Complex. Clinically formulated, third-party tested.',
-  alternates: {
-    canonical: '/products',
-  },
-  openGraph: {
-    title: 'Shop — Vitaself clinical formulas',
-    description:
-      'Browse the full Vitaself line of clinically dosed, third-party tested formulas.',
-    url: absoluteUrl('/products'),
-    images: [{ url: absoluteUrl('/images/hero-product.png'), alt: 'Vitaself collection' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Shop — Vitaself clinical formulas',
-    description: siteConfig.descriptions.en,
-    images: [absoluteUrl('/images/hero-product.png')],
-  },
+/** Ürün listesi metadata'sı — aktif dilde. */
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await requestLang()
+  return pageMetadata({
+    ...PRODUCTS_PAGE_SEO[lang],
+    lang,
+    path: '/products',
+    image: { url: absoluteUrl('/images/hero-product.png'), alt: 'Vitaself' },
+  })
 }
 
 /** Ürünler / koleksiyon sayfası. */
-export default function ProductsPage() {
+export default async function ProductsPage() {
   return (
     <>
-      <CollectionJsonLd />
+      <CollectionJsonLd lang={await requestLang()} />
       <DocumentLang
         titles={{
-          en: 'Shop clinical formulas — Vitaself',
-          tr: 'Klinik formüller — Vitaself',
-          de: 'Klinische Formeln — Vitaself',
-          ru: 'Клинические формулы — Vitaself',
+          tr: `${PRODUCTS_PAGE_SEO.tr.title} — Vitaself`,
+          en: `${PRODUCTS_PAGE_SEO.en.title} — Vitaself`,
+          de: `${PRODUCTS_PAGE_SEO.de.title} — Vitaself`,
+          ru: `${PRODUCTS_PAGE_SEO.ru.title} — Vitaself`,
         }}
         descriptions={{
-          en: 'Browse the full Vitaself line of clinically dosed, third-party tested formulas.',
-          tr: 'Vitaself’in tam ürün hattını inceleyin — klinik dozlu, bağımsız test edilmiş formüller.',
-          de: 'Entdecken Sie die gesamte Vitaself-Produktlinie — klinisch dosiert, unabhängig getestet.',
-          ru: 'Полная линейка Vitaself — клинические дозы, независимое тестирование.',
+          tr: PRODUCTS_PAGE_SEO.tr.description,
+          en: PRODUCTS_PAGE_SEO.en.description,
+          de: PRODUCTS_PAGE_SEO.de.description,
+          ru: PRODUCTS_PAGE_SEO.ru.description,
         }}
       />
       <SiteHeader />

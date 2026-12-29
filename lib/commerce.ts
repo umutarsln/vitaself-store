@@ -9,6 +9,9 @@ export type CommerceEntry = {
   availableForSale: boolean
   /** Shopify'daki (Türkçe) açıklama; boşsa statik metin kullanılır. */
   descriptionTr: string | null
+  seoTitleTr: string | null
+  seoDescriptionTr: string | null
+  shareImage: string | null
 }
 
 export type CommerceMap = Record<string, CommerceEntry>
@@ -35,6 +38,8 @@ export function applyCommerce(commerce: CommerceMap | null): Product[] {
     return {
       ...product,
       id: live.productId,
+      seo: { title: live.seoTitleTr, description: live.seoDescriptionTr },
+      shareImage: live.shareImage,
       description: live.descriptionTr
         ? { ...product.description, tr: live.descriptionTr }
         : product.description,

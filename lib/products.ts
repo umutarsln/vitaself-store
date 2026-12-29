@@ -55,6 +55,10 @@ export type Product = {
   rating: { value: number; count: number }
   servingsPerContainer: number
   variants: ProductVariant[]
+  /** Shopify'da girilen Türkçe arama motoru başlığı ve açıklaması. */
+  seo?: { title: string | null; description: string | null }
+  /** Sosyal paylaşımlar için küçültülmüş JPG (Shopify CDN). */
+  shareImage?: string | null
   /** PDP “frequently bought together” / stack önerileri. */
   stackWith: string[]
   /** Tek tıkla eklenebilir cross-sell add-on’ları (neden metniyle). */
