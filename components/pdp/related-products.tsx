@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight, Check, Star } from 'lucide-react'
+import { ArrowUpRight, Check } from 'lucide-react'
 import { useState } from 'react'
 import { Eyebrow, Reveal, Section } from '@/components/reveal'
 import { useCart } from '@/lib/cart'
@@ -67,10 +67,6 @@ export function RelatedProducts({ product }: RelatedProductsProps) {
                     {copy(item.subtitle, lang)}
                   </p>
                   <div className="text-muted-foreground mt-4 flex items-center gap-3 text-xs">
-                    <span className="flex items-center gap-1">
-                      <Star className="fill-gold text-gold size-3.5" strokeWidth={0} />
-                      {item.rating.value.toFixed(1)}
-                    </span>
                     <span>
                       {d.shop.from} {price(variant.price)}
                     </span>

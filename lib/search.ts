@@ -1,5 +1,5 @@
 import type { Dictionary, Lang } from '@/lib/i18n/types'
-import { copy, products, type Product } from '@/lib/products'
+import { copy, type Product } from '@/lib/products'
 
 export type SearchResultKind = 'product' | 'page' | 'section'
 
@@ -116,8 +116,12 @@ function dedupeResults(entries: SearchResult[]): SearchResult[] {
   })
 }
 
-/** Tam arama indeksini oluşturur. */
-export function buildSearchIndex(lang: Lang, dictionary: Dictionary): SearchResult[] {
+/** Tam arama indeksini oluşturur; yalnızca verilen (vitrinde görünen) ürünleri içerir. */
+export function buildSearchIndex(
+  lang: Lang,
+  dictionary: Dictionary,
+  products: Product[],
+): SearchResult[] {
   return dedupeResults([
     ...products.map((product) => productToSearchResult(product, lang)),
     ...pagesFromDictionary(dictionary),

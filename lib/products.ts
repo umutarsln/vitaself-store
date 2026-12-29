@@ -52,7 +52,6 @@ export type Product = {
   activesCount: number
   featuredImage: { url: string; altText: string }
   images: { url: string; altText: string }[]
-  rating: { value: number; count: number }
   servingsPerContainer: number
   variants: ProductVariant[]
   /** Shopify'da girilen Türkçe arama motoru başlığı ve açıklaması. */
@@ -180,7 +179,6 @@ export const dailyFoundation: Product = {
     { url: '/images/ingredient-macro.png', altText: 'Raw Vitaself ingredients in glass dishes' },
     { url: '/images/hero-product.png', altText: 'Daily Foundation bottle in afternoon light' },
   ],
-  rating: { value: 4.9, count: 3412 },
   servingsPerContainer: 30,
   variants: [
     {
@@ -290,7 +288,6 @@ export const sleepDepth: Product = {
     { url: '/images/capsules-macro.png', altText: 'Sleep Depth capsules in macro' },
     { url: '/images/ingredient-macro.png', altText: 'Botanical sleep actives in glass dishes' },
   ],
-  rating: { value: 4.8, count: 986 },
   servingsPerContainer: 30,
   variants: [
     {
@@ -404,7 +401,6 @@ export const algalOmega: Product = {
     { url: '/images/science-lab.png', altText: 'Pharmaceutical lab formulating algal omega' },
     { url: '/images/capsules-macro.png', altText: 'Algal Omega softgels in macro' },
   ],
-  rating: { value: 4.9, count: 1540 },
   servingsPerContainer: 30,
   variants: [
     {
@@ -515,7 +511,6 @@ export const essentialsTrio: Product = {
     { url: '/images/lifestyle-morning.png', altText: 'Morning ritual with the essentials stack' },
     { url: '/images/science-lab.png', altText: 'Formulas developed in a GMP facility' },
   ],
-  rating: { value: 5.0, count: 412 },
   servingsPerContainer: 30,
   variants: [
     {
@@ -665,7 +660,6 @@ export const magnesium: Product = {
     { url: '/magnezyum/2.jpeg', altText: 'Vitaself Magnezyum Kompleks detay görseli' },
     { url: '/magnezyum/3.jpeg', altText: 'Vitaself Magnezyum Kompleks kapsül görseli' },
   ],
-  rating: { value: 4.8, count: 612 },
   servingsPerContainer: 60,
   variants: [
     {
@@ -799,7 +793,6 @@ export const omega3: Product = {
     { url: '/omega/2.jpeg', altText: 'Vitaself Omega-3 detay görseli' },
     { url: '/omega/3.jpeg', altText: 'Vitaself Omega-3 kapsül görseli' },
   ],
-  rating: { value: 4.7, count: 489 },
   servingsPerContainer: 100,
   variants: [
     {
@@ -955,7 +948,6 @@ export const multivitaminMen: Product = {
     { url: '/multi-men/hero.png', altText: 'Vitaself Multivitamin for Men ürün görseli' },
     { url: '/multi-men/packshot.png', altText: 'Vitaself Multivitamin for Men kutu packshot' },
   ],
-  rating: { value: 4.8, count: 734 },
   servingsPerContainer: 30,
   variants: [
     {
@@ -1111,7 +1103,6 @@ export const multivitaminWomen: Product = {
     { url: '/multi-women/hero.png', altText: 'Vitaself Multivitamin for Women ürün görseli' },
     { url: '/multi-women/packshot.png', altText: 'Vitaself Multivitamin for Women kutu packshot' },
   ],
-  rating: { value: 4.9, count: 891 },
   servingsPerContainer: 30,
   variants: [
     {
@@ -1210,10 +1201,10 @@ export const glucosamineComplex: Product = {
       ru: '500 мг МСМ для гибкости',
     },
     {
-      en: 'Shellfish-free, lab-verified purity',
-      tr: 'Kabuklu deniz ürünü içermez, laboratuvar onaylı saflık',
-      de: 'Schalentierfrei, laborgeprüfte Reinheit',
-      ru: 'Без ракообразных, лабораторно подтверждённая чистота',
+      en: 'Lab-verified purity',
+      tr: 'Laboratuvar onaylı saflık',
+      de: 'Laborgeprüfte Reinheit',
+      ru: 'Лабораторно подтверждённая чистота',
     },
   ],
   composition: [
@@ -1259,7 +1250,6 @@ export const glucosamineComplex: Product = {
     { url: '/glukozamin/lifestyle.png', altText: 'Vitaself Glukozamin Kompleks lifestyle çekimi' },
     { url: '/glukozamin/gallery.png', altText: 'Vitaself Glukozamin Kompleks detay görseli' },
   ],
-  rating: { value: 4.7, count: 356 },
   servingsPerContainer: 30,
   variants: [
     {
@@ -1407,7 +1397,6 @@ export const vitaminD3K2: Product = {
     { url: '/d3-k2/packshot.png', altText: 'Vitaself Vitamin D3 K2 kutu packshot' },
     { url: '/d3-k2/lifestyle.png', altText: 'Vitaself Vitamin D3 K2 lifestyle çekimi' },
   ],
-  rating: { value: 4.8, count: 214 },
   servingsPerContainer: 400,
   variants: [
     {
@@ -1545,7 +1534,6 @@ export const ginkgoBiloba: Product = {
     { url: '/ginkgo/packshot.png', altText: 'Vitaself Ginkgo Biloba kutu packshot' },
     { url: '/ginkgo/lifestyle.png', altText: 'Vitaself Ginkgo Biloba lifestyle çekimi' },
   ],
-  rating: { value: 4.7, count: 168 },
   servingsPerContainer: 90,
   variants: [
     {
@@ -1678,7 +1666,6 @@ export const blackCuminSeedOil: Product = {
     { url: '/black-cumin/packshot.png', altText: 'Vitaself Black Cumin Seed Oil kutu packshot' },
     { url: '/black-cumin/lifestyle.png', altText: 'Vitaself Black Cumin Seed Oil lifestyle çekimi' },
   ],
-  rating: { value: 4.6, count: 142 },
   servingsPerContainer: 90,
   variants: [
     {
@@ -1811,7 +1798,6 @@ export const ironC: Product = {
     { url: '/iron-c/packshot.png', altText: 'Vitaself Iron-C kutu packshot' },
     { url: '/iron-c/lifestyle.png', altText: 'Vitaself Iron-C lifestyle çekimi' },
   ],
-  rating: { value: 4.7, count: 193 },
   servingsPerContainer: 60,
   variants: [
     {

@@ -82,12 +82,13 @@ function SearchResultLink({
 /** Site geneli ürün ve sayfa arama paneli. */
 export function SiteSearch({ open, onClose }: SiteSearchProps) {
   const { d, lang } = useLanguage()
+  const { visible } = useCatalog()
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
 
-  const index = useMemo(() => buildSearchIndex(lang, d), [lang, d])
+  const index = useMemo(() => buildSearchIndex(lang, d, visible), [lang, d, visible])
   const results = useMemo(() => searchSite(query, index), [query, index])
 
   useFocusTrap(open, panelRef)
