@@ -23,7 +23,7 @@ export default function DistanceSalesPage() {
           <>
             <p className="text-foreground/90">
               Son güncelleme: Eylül 2026. Bu sözleşme, 6502 sayılı Tüketicinin Korunması Hakkında
-              Kanun ve Mesafeli Sözleşmeler Yönetmeliği kapsamında, vitaself.com üzerinden verilen
+              Kanun ve Mesafeli Sözleşmeler Yönetmeliği kapsamında, vitaselfpharma.com üzerinden verilen
               siparişler için geçerlidir. Siparişi onaylayarak bu sözleşmeyi kabul etmiş
               sayılırsınız.
             </p>
@@ -32,7 +32,7 @@ export default function DistanceSalesPage() {
               <ul className="list-disc space-y-2 pl-5">
                 <li>Satıcı: {seller.legalName} (şahıs)</li>
                 <li>Ticari unvan / marka: {seller.brand}</li>
-                <li>Açık adres: {seller.addressLine}</li>
+                <li>Açık adres: {seller.fullAddress}</li>
                 <li>
                   Telefon:{' '}
                   <a href={seller.phoneHref} className="text-foreground underline-offset-4 hover:underline">
@@ -46,15 +46,7 @@ export default function DistanceSalesPage() {
                     className="text-foreground underline-offset-4 hover:underline"
                   >
                     {seller.emails.support}
-                  </a>{' '}
-                  (sipariş / iade),{' '}
-                  <a
-                    href={`mailto:${seller.emails.hello}`}
-                    className="text-foreground underline-offset-4 hover:underline"
-                  >
-                    {seller.emails.hello}
-                  </a>{' '}
-                  (genel)
+                  </a>
                 </li>
               </ul>
             </LegalSection>
@@ -129,7 +121,7 @@ export default function DistanceSalesPage() {
             <LegalSection title="İade">
               <p>
                 Cayma veya onaylı iadede ürün, orijinal dış ambalajında ve faturasıyla{' '}
-                {seller.addressLine} adresine gönderilir. Açılmamış üründe cayma halinde ürün bedeli
+                {seller.fullAddress} adresine gönderilir. Açılmamış üründe cayma halinde ürün bedeli
                 yasal süre içinde iade edilir; standart iade kargo bedeli alıcıya aittir (kanunun
                 aksi öngördüğü haller saklı). Hasarlı veya hatalı teslimatta süreç kargo ve iade
                 sayfasındaki kurallara tabidir.
@@ -149,7 +141,7 @@ export default function DistanceSalesPage() {
         en={
           <>
             <p className="text-foreground/90">
-              Last updated: September 2026. This agreement applies to orders placed on vitaself.com
+              Last updated: September 2026. This agreement applies to orders placed on vitaselfpharma.com
               under Turkish consumer law (Law No. 6502 and the Distance Contracts Regulation). By
               confirming an order you accept these terms.
             </p>
@@ -158,7 +150,7 @@ export default function DistanceSalesPage() {
               <ul className="list-disc space-y-2 pl-5">
                 <li>Seller: {seller.legalName} (sole proprietor)</li>
                 <li>Brand: {seller.brand}</li>
-                <li>Address: {seller.addressLine}</li>
+                <li>Address: {seller.fullAddress}</li>
                 <li>
                   Phone:{' '}
                   <a href={seller.phoneHref} className="text-foreground underline-offset-4 hover:underline">
@@ -172,15 +164,7 @@ export default function DistanceSalesPage() {
                     className="text-foreground underline-offset-4 hover:underline"
                   >
                     {seller.emails.support}
-                  </a>{' '}
-                  (orders / returns),{' '}
-                  <a
-                    href={`mailto:${seller.emails.hello}`}
-                    className="text-foreground underline-offset-4 hover:underline"
-                  >
-                    {seller.emails.hello}
-                  </a>{' '}
-                  (general)
+                  </a>
                 </li>
               </ul>
             </LegalSection>
@@ -254,7 +238,7 @@ export default function DistanceSalesPage() {
             <LegalSection title="Returns">
               <p>
                 For withdrawal or an approved return, send the item in original outer packaging with
-                the invoice to {seller.addressLine}. For unopened goods the product price is refunded
+                the invoice to {seller.fullAddress}. For unopened goods the product price is refunded
                 within statutory timeframes; standard return shipping is at the buyer’s expense
                 unless the law requires otherwise. Damaged or incorrect deliveries follow the
                 shipping and returns page.

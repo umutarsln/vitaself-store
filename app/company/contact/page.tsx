@@ -24,12 +24,6 @@ export default function ContactPage() {
         </a>
       </p>
       <p>
-        Sipariş ve iade:{' '}
-        <a href={`mailto:${seller.emails.support}`} className="text-foreground underline-offset-4 hover:underline">
-          {seller.emails.support}
-        </a>
-      </p>
-      <p>
         {seller.supportHoursEn} / {seller.supportHoursTr}
       </p>
     </ContentPageShell>

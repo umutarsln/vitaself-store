@@ -93,7 +93,7 @@ export default function ShippingPage() {
                   {seller.emails.support}
                 </a>{' '}
                 adresine sipariş numaranızla iletin. Onay e-postasından sonra ürün, orijinal dış
-                ambalajında ve faturasıyla {seller.addressLine} adresine gönderilir. İade kargo
+                ambalajında ve faturasıyla {seller.fullAddress} adresine gönderilir. İade kargo
                 ücreti, iade nedenine göre tarafımızca veya müşteri tarafından karşılanır; detay
                 onay e-postasında belirtilir.
               </p>
@@ -173,7 +173,7 @@ export default function ShippingPage() {
                   {seller.emails.support}
                 </a>{' '}
                 with your order number. After the approval email, ship the item in original outer
-                packaging with the invoice to {seller.addressLine}. Return shipping costs depend on
+                packaging with the invoice to {seller.fullAddress}. Return shipping costs depend on
                 the reason for return and will be stated in the approval email.
               </p>
             </LegalSection>

@@ -8,17 +8,21 @@ import type { Lang } from '@/lib/i18n/types'
 export const seller = {
   brand: 'Vitaself Pharma',
   legalName: 'Umut Arslan',
-  addressLine: 'Manavgat / Antalya, Türkiye',
-  city: 'Manavgat',
+  /** Genel sayfalarda gösterilen kısa adres. */
+  addressLine: 'Antalya, Türkiye',
+  /** Mesafeli satış sözleşmesi ve iade gönderimi için açık adres. */
+  fullAddress:
+    'Yenidoğan Mah. 3079. Sok. No: 13, Yusuf Okur Apt. Kat: 1 Daire: 2, 07090 Antalya, Türkiye',
+  city: 'Antalya',
   province: 'Antalya',
   country: 'Türkiye',
-  jurisdiction: 'Manavgat / Antalya',
+  jurisdiction: 'Antalya',
   phoneDisplay: '+90 535 799 74 83',
   phoneHref: 'tel:+905357997483',
   emails: {
-    hello: 'hello@vitaself.com',
-    support: 'destek@vitaself.com',
-    privacy: 'privacy@vitaself.com',
+    hello: 'umutarsln0@gmail.com',
+    support: 'umutarsln0@gmail.com',
+    privacy: 'umutarsln0@gmail.com',
   },
   supportHoursTr: 'Hafta içi 09:00–18:00 (TRT)',
   supportHoursEn: 'Weekdays 09:00–18:00 TRT',
@@ -36,7 +40,7 @@ export function sellerLegalLabel(): string {
 
 export const siteConfig = {
   name: 'Vitaself',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vitaself.com',
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.vitaselfpharma.com',
   twitter: '@vitaself',
   defaultLang: 'tr' as const satisfies Lang,
   locales: {

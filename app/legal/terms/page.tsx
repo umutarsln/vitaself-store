@@ -16,7 +16,7 @@ export default function TermsPage() {
         tr={
           <>
             <p className="text-foreground/90">
-              Son güncelleme: Eylül 2026. vitaself.com sitesini ve online mağazayı kullanarak bu
+              Son güncelleme: Eylül 2026. vitaselfpharma.com sitesini ve online mağazayı kullanarak bu
               koşulları kabul etmiş sayılırsınız. Satıcı: {sellerLegalLabel()}.
             </p>
 
@@ -98,7 +98,7 @@ export default function TermsPage() {
         en={
           <>
             <p className="text-foreground/90">
-              Last updated: September 2026. By using vitaself.com and placing orders you accept these
+              Last updated: September 2026. By using vitaselfpharma.com and placing orders you accept these
               terms. Seller: {sellerLegalLabel()}.
             </p>
 
