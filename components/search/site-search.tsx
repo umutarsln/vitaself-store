@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, FileText, Hash, Package, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCatalog } from '@/lib/catalog-context'
 import { useLanguage } from '@/lib/i18n'
 import { buildSearchIndex, searchSite, type SearchResult, type SearchResultKind } from '@/lib/search'
 import { getProduct } from '@/lib/products'
@@ -37,8 +38,9 @@ function SearchResultLink({
   onSelect: () => void
 }) {
   const { d } = useLanguage()
+  const { products } = useCatalog()
   const Icon = kindIcons[result.kind]
-  const product = result.kind === 'product' ? getProduct(result.href.replace('/products/', '')) : null
+  const product = result.kind === 'product' ? getProduct(result.href.replace('/products/', ''), products) : null
 
   return (
     <Link

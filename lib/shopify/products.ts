@@ -13,6 +13,7 @@ type CatalogQueryResult = {
       description: string
       seo: { title: string | null; description: string | null }
       featuredImage: { url: string } | null
+      images: { nodes: Array<{ url: string; altText: string | null }> }
       variants: {
         nodes: Array<{
           id: string
@@ -37,6 +38,7 @@ const CATALOG_QUERY = `query Catalog($after: String) {
       description
       seo { title description }
       featuredImage { url(transform: { maxWidth: 1200, preferredContentType: JPG }) }
+      images(first: 20) { nodes { url altText } }
       variants(first: 1) {
         nodes {
           id
@@ -86,6 +88,10 @@ export async function loadCommerce(options?: { fresh?: boolean }): Promise<Comme
           seoTitleTr: node.seo.title?.trim() || null,
           seoDescriptionTr: node.seo.description?.trim() || null,
           shareImage: node.featuredImage?.url ?? null,
+          images: node.images.nodes.map((image) => ({
+            url: image.url,
+            altText: image.altText?.trim() || null,
+          })),
         }
       }
 

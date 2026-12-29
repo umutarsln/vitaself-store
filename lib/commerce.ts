@@ -12,12 +12,14 @@ export type CommerceEntry = {
   seoTitleTr: string | null
   seoDescriptionTr: string | null
   shareImage: string | null
+  /** Shopify'daki görseller, oradaki sırayla; ilki kapak görselidir. */
+  images: Array<{ url: string; altText: string | null }>
 }
 
 export type CommerceMap = Record<string, CommerceEntry>
 
 /**
- * Statik içeriğin (metin, görsel, çeviri) üzerine Shopify ticari verisini yazar.
+ * Statik içeriğin (metin, çeviri) üzerine Shopify verisini (fiyat, stok, görsel) yazar.
  * `commerce` null ise Shopify okunamamış demektir ve statik katalog döner.
  * Shopify'da yayında olmayan ürün satışa kapalı gösterilir.
  */
@@ -35,9 +37,20 @@ export function applyCommerce(commerce: CommerceMap | null): Product[] {
       }
     }
 
+    // Shopify'da hiç görsel yoksa boş kutu yerine yalnızca yerel kapak görseli gösterilir.
+    const images =
+      live.images.length > 0
+        ? live.images.map((image) => ({
+            url: image.url,
+            altText: image.altText ?? product.featuredImage.altText,
+          }))
+        : [product.featuredImage]
+
     return {
       ...product,
       id: live.productId,
+      featuredImage: images[0],
+      images,
       seo: { title: live.seoTitleTr, description: live.seoDescriptionTr },
       shareImage: live.shareImage,
       description: live.descriptionTr

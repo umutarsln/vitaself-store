@@ -65,6 +65,7 @@ export const siteConfig = {
 
 /** Absolute URL üretir. */
 export function absoluteUrl(path = '/') {
+  if (/^https?:\/\//.test(path)) return path
   const base = siteConfig.url.replace(/\/$/, '')
   const normalized = path.startsWith('/') ? path : `/${path}`
   return `${base}${normalized === '/' ? '' : normalized}`
