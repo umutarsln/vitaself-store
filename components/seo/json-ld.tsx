@@ -1,4 +1,4 @@
-import { products, visibleProducts } from '@/lib/products'
+import { visibleProducts, type Product } from '@/lib/products'
 import { absoluteUrl, seller, siteConfig } from '@/lib/site'
 
 type JsonLdProps = {
@@ -50,10 +50,7 @@ export function HomeJsonLd() {
 }
 
 /** Ürün detay Product şeması. */
-export function ProductJsonLd({ handle }: { handle: string }) {
-  const product = products.find((item) => item.handle === handle)
-  if (!product) return null
-
+export function ProductJsonLd({ product }: { product: Product }) {
   const variant = product.variants[0]
   const data = {
     '@context': 'https://schema.org',
@@ -74,8 +71,8 @@ export function ProductJsonLd({ handle }: { handle: string }) {
     offers: {
       '@type': 'Offer',
       url: absoluteUrl(`/products/${product.handle}`),
-      priceCurrency: 'USD',
-      price: variant.price.usd,
+      priceCurrency: 'TRY',
+      price: variant.price.try,
       availability: variant.availableForSale
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock',

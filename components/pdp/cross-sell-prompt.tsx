@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Check, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useCart } from '@/lib/cart'
+import { useCatalog } from '@/lib/catalog-context'
 import { useLanguage } from '@/lib/i18n'
 import { useFocusTrap } from '@/lib/use-focus-trap'
 import {
@@ -24,13 +25,16 @@ type CrossSellPromptProps = {
 /** Sepete ekleme sonrası cross-sell modal prompt’u. */
 export function CrossSellPrompt({ product, open, excludeHandles, onClose }: CrossSellPromptProps) {
   const { d, lang, price } = useLanguage()
+  const { products } = useCatalog()
   const { add } = useCart()
   const [addedHandles, setAddedHandles] = useState<string[]>([])
   const dialogRef = useRef<HTMLDivElement>(null)
   useFocusTrap(open, dialogRef)
 
-  const offers = getCrossSellOffers(product).filter(
-    (offer) => !excludeHandles.includes(offer.product.handle),
+  const offers = getCrossSellOffers(product, products).filter(
+    (offer) =>
+      !excludeHandles.includes(offer.product.handle) &&
+      defaultVariant(offer.product).availableForSale,
   )
 
   useEffect(() => {

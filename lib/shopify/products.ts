@@ -1,237 +1,99 @@
-import type { Money, Product, ProductVariant } from '@/lib/products'
-import { products as staticProducts } from '@/lib/products'
+import { applyCommerce, type CommerceMap } from '@/lib/commerce'
+import type { Product } from '@/lib/products'
 import { isShopifyConfigured } from '@/lib/shopify/config'
 import { storefrontFetch } from '@/lib/shopify/client'
 
-type ShopifyMoney = {
-  amount: string
-  currencyCode: string
-}
+type ShopifyMoney = { amount: string; currencyCode: string }
 
-type ShopifyVariantNode = {
-  id: string
-  title: string
-  availableForSale: boolean
-  price: ShopifyMoney
-  compareAtPrice: ShopifyMoney | null
-}
-
-type ProductByHandleResult = {
-  product: {
-    id: string
-    handle: string
-    description: string
-    variants: { nodes: ShopifyVariantNode[] }
-  } | null
-}
-
-type ProductsQueryResult = {
+type CatalogQueryResult = {
   products: {
     nodes: Array<{
       id: string
       handle: string
       description: string
-      variants: { nodes: ShopifyVariantNode[] }
-    }>
-  }
-}
-
-const VARIANT_CACHE = new Map<string, string>()
-const CATALOG_CACHE = { products: null as Product[] | null, fetchedAt: 0 }
-const CACHE_TTL_MS = 5 * 60 * 1000
-
-/** Shopify MoneyV2 değerini uygulama Money tipine dönüştürür. */
-function moneyFromShopify(price: ShopifyMoney, existing: Money): Money {
-  const amount = parseFloat(price.amount)
-
-  if (price.currencyCode === 'TRY') {
-    return { ...existing, try: Math.round(amount) }
-  }
-
-  if (price.currencyCode === 'USD') {
-    return { ...existing, usd: Math.round(amount * 100) / 100 }
-  }
-
-  return existing
-}
-
-/** Shopify varyant düğümünü uygulama ProductVariant tipine dönüştürür. */
-function mapShopifyVariant(node: ShopifyVariantNode, existing: ProductVariant): ProductVariant {
-  return {
-    ...existing,
-    id: node.id,
-    title: node.title || existing.title,
-    availableForSale: node.availableForSale,
-    price: moneyFromShopify(node.price, existing.price),
-    compareAtPrice: node.compareAtPrice
-      ? moneyFromShopify(node.compareAtPrice, existing.compareAtPrice ?? existing.price)
-      : existing.compareAtPrice,
-  }
-}
-
-/**
- * Handle ile Shopify ürününü Storefront API'den çeker.
- * @see https://shopify.dev/docs/api/storefront/latest/queries/product
- */
-export async function fetchShopifyProductByHandle(handle: string) {
-  const data = await storefrontFetch<ProductByHandleResult>(
-    `query productByHandle($handle: String!) {
-      product(handle: $handle) {
-        id
-        handle
-        description
-        variants(first: 20) {
-          nodes {
-            id
-            title
-            availableForSale
-            price {
-              amount
-              currencyCode
-            }
-            compareAtPrice {
-              amount
-              currencyCode
-            }
-          }
-        }
+      variants: {
+        nodes: Array<{
+          id: string
+          availableForSale: boolean
+          price: ShopifyMoney
+          compareAtPrice: ShopifyMoney | null
+        }>
       }
-    }`,
-    { handle },
-  )
-
-  return data.product
+    }>
+    pageInfo: { hasNextPage: boolean; endCursor: string | null }
+  }
 }
 
-/**
- * Sepet/checkout için gerçek Shopify variant GID'sini çözümler.
- * Handle varsa Shopify'dan, yoksa mevcut variantId kullanılır.
- */
-export async function resolveShopifyVariantId(
-  variantId: string,
-  handle?: string,
-): Promise<string | null> {
-  if (!isShopifyConfigured()) {
-    return variantId
-  }
+/** Fiyat ve stok değişikliklerinin siteye yansıma süresi (saniye). */
+const REVALIDATE_SECONDS = 60
 
-  const cacheKey = handle ?? variantId
-  const cached = VARIANT_CACHE.get(cacheKey)
-  if (cached) return cached
-
-  if (handle) {
-    const product = await fetchShopifyProductByHandle(handle)
-    const shopifyVariantId = product?.variants.nodes[0]?.id
-    if (shopifyVariantId) {
-      VARIANT_CACHE.set(cacheKey, shopifyVariantId)
-      return shopifyVariantId
-    }
-  }
-
-  if (variantId.startsWith('gid://shopify/ProductVariant/')) {
-    return variantId
-  }
-
-  return null
-}
-
-/** Statik katalogdaki handle'larla eşleşen Shopify ürünlerini çeker. */
-async function fetchShopifyProductsByHandles(handles: string[]) {
-  if (handles.length === 0) {
-    return []
-  }
-
-  const handleSet = new Set(handles)
-  // Search query OR bazen eksik sonuç döndüğü için tüm listeyi çekip filtrele.
-  const data = await storefrontFetch<ProductsQueryResult>(
-    `query catalogProducts {
-      products(first: 50) {
+const CATALOG_QUERY = `query Catalog($after: String) {
+  products(first: 100, after: $after) {
+    nodes {
+      id
+      handle
+      description
+      variants(first: 1) {
         nodes {
           id
-          handle
-          description
-          variants(first: 20) {
-            nodes {
-              id
-              title
-              availableForSale
-              price {
-                amount
-                currencyCode
-              }
-              compareAtPrice {
-                amount
-                currencyCode
-              }
-            }
-          }
+          availableForSale
+          price { amount currencyCode }
+          compareAtPrice { amount currencyCode }
         }
       }
-    }`,
-  )
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}`
 
-  return data.products.nodes.filter((product) => handleSet.has(product.handle))
-}
+let lastGood: CommerceMap | null = null
 
 /**
- * Statik pazarlama katalogunu Shopify fiyat/stok/variant ID/açıklama ile birleştirir.
- * Shopify yapılandırılmamışsa statik katalog döner.
+ * Shopify'daki yayınlanmış ürünlerin fiyat ve satış durumunu handle bazında okur.
+ * Bağlantı yoksa null; geçici hatada son başarılı veri döner.
  */
-export async function loadMergedCatalog(): Promise<Product[]> {
-  if (!isShopifyConfigured()) {
-    return staticProducts
-  }
-
-  const now = Date.now()
-  if (CATALOG_CACHE.products && now - CATALOG_CACHE.fetchedAt < CACHE_TTL_MS) {
-    return CATALOG_CACHE.products
-  }
+export async function loadCommerce(options?: { fresh?: boolean }): Promise<CommerceMap | null> {
+  if (!isShopifyConfigured()) return null
 
   try {
-    const handles = staticProducts.map((product) => product.handle)
-    const shopifyProducts = await fetchShopifyProductsByHandles(handles)
-    const shopifyByHandle = new Map(shopifyProducts.map((product) => [product.handle, product]))
+    const map: CommerceMap = {}
+    let after: string | null = null
 
-    const merged = staticProducts.map((product) => {
-      const remote = shopifyByHandle.get(product.handle)
-      if (!remote) return product
+    do {
+      const data: CatalogQueryResult = await storefrontFetch<CatalogQueryResult>(
+        CATALOG_QUERY,
+        { after },
+        options?.fresh ? undefined : { revalidate: REVALIDATE_SECONDS },
+      )
 
-      const remoteVariants = remote.variants.nodes
-      const variants = product.variants.map((variant, index) => {
-        const remoteVariant = remoteVariants[index] ?? remoteVariants[0]
-        if (!remoteVariant) return variant
-        return mapShopifyVariant(remoteVariant, variant)
-      })
-
-      for (const remoteVariant of remoteVariants) {
-        VARIANT_CACHE.set(product.handle, remoteVariant.id)
+      for (const node of data.products.nodes) {
+        const variant = node.variants.nodes[0]
+        if (!variant) continue
+        if (variant.price.currencyCode !== 'TRY') {
+          throw new Error(`Expected TRY prices, got ${variant.price.currencyCode}`)
+        }
+        map[node.handle] = {
+          productId: node.id,
+          variantId: variant.id,
+          priceTry: Number(variant.price.amount),
+          compareAtTry: variant.compareAtPrice ? Number(variant.compareAtPrice.amount) : null,
+          availableForSale: variant.availableForSale,
+          descriptionTr: node.description.trim() || null,
+        }
       }
 
-      // Shopify'dan gelen açıklama varsa TR ve EN'i override et;
-      // DE/RU statik içerik olarak kalmaya devam eder.
-      const description =
-        remote.description?.trim()
-          ? { ...product.description, tr: remote.description, en: remote.description }
-          : product.description
+      after = data.products.pageInfo.hasNextPage ? data.products.pageInfo.endCursor : null
+    } while (after)
 
-      return {
-        ...product,
-        id: remote.id,
-        description,
-        variants,
-      }
-    })
-
-    CATALOG_CACHE.products = merged
-    CATALOG_CACHE.fetchedAt = now
-    return merged
-  } catch {
-    return staticProducts
+    lastGood = map
+    return map
+  } catch (error) {
+    console.error('[shopify] katalog okunamadı:', error instanceof Error ? error.message : error)
+    return lastGood
   }
 }
 
-/** Handle ile birleştirilmiş katalogdan ürün döner. */
-export async function getMergedProduct(handle: string): Promise<Product | null> {
-  const catalog = await loadMergedCatalog()
-  return catalog.find((product) => product.handle === handle) ?? null
+/** Statik içerik + Shopify ticari verisi. */
+export async function loadMergedCatalog(): Promise<Product[]> {
+  return applyCommerce(await loadCommerce())
 }

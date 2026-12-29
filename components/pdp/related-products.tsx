@@ -6,6 +6,7 @@ import { ArrowUpRight, Check, Star } from 'lucide-react'
 import { useState } from 'react'
 import { Eyebrow, Reveal, Section } from '@/components/reveal'
 import { useCart } from '@/lib/cart'
+import { useCatalog } from '@/lib/catalog-context'
 import { useLanguage } from '@/lib/i18n'
 import { copy, defaultVariant, getRelatedProducts, type Product } from '@/lib/products'
 
@@ -16,8 +17,9 @@ type RelatedProductsProps = {
 /** PDP altı cross-sell / related ürün şeridi — incele + hızlı ekle. */
 export function RelatedProducts({ product }: RelatedProductsProps) {
   const { d, lang, price } = useLanguage()
+  const { products } = useCatalog()
   const { add } = useCart()
-  const related = getRelatedProducts(product)
+  const related = getRelatedProducts(product, products)
   const [addedHandles, setAddedHandles] = useState<string[]>([])
 
   if (related.length === 0) {
@@ -78,7 +80,7 @@ export function RelatedProducts({ product }: RelatedProductsProps) {
               <button
                 type="button"
                 onClick={() => handleQuickAdd(item)}
-                disabled={isAdded}
+                disabled={isAdded || !variant.availableForSale}
                 className="border-border hover:border-foreground/30 mt-5 inline-flex h-11 w-full shrink-0 items-center justify-center rounded-full border text-[13px] tracking-wide transition-all duration-400 hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-70"
               >
                 {isAdded ? (
@@ -86,8 +88,10 @@ export function RelatedProducts({ product }: RelatedProductsProps) {
                     <Check className="size-3.5" strokeWidth={2} />
                     {d.pdp.related.added}
                   </span>
-                ) : (
+                ) : variant.availableForSale ? (
                   d.pdp.related.add
+                ) : (
+                  d.pdp.soldOut
                 )}
               </button>
             </Reveal>

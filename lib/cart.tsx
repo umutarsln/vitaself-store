@@ -9,12 +9,10 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { useCatalog } from '@/lib/catalog-context'
 import { cartSubtotal, type Money, type Product } from '@/lib/products'
 
-/**
- * Local cart state. Deliberately thin: when Shopify is connected this becomes a
- * wrapper around the Storefront cart mutations, with the same public interface.
- */
+/** Yerel sepet durumu. Shopify sepeti ödemeye geçerken /api/checkout'ta oluşturulur. */
 export type CartLine = { variantId: string; quantity: number; handle?: string }
 
 export type AddToCartOptions = {
@@ -80,8 +78,45 @@ function writeStoredLines(lines: CartLine[]) {
   }
 }
 
+const PENDING_CHECKOUT_KEY = 'vitaself-pending-checkout'
+/** Shopify sepetleri süresi dolunca da silinir; eski kayıtları "ödendi" saymayız. */
+const PENDING_CHECKOUT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
+
+/** Ödeme sayfasına gönderilen Shopify sepetini saklar. */
+export function rememberPendingCheckout(cartId: string) {
+  try {
+    window.localStorage.setItem(PENDING_CHECKOUT_KEY, JSON.stringify({ cartId, at: Date.now() }))
+  } catch {
+    // Storage engelli — sepet yalnızca otomatik boşalmaz.
+  }
+}
+
+/** Bekleyen Shopify ödemesi tamamlandıysa kaydı siler ve true döner. */
+async function isPendingCheckoutCompleted(): Promise<boolean> {
+  try {
+    const raw = window.localStorage.getItem(PENDING_CHECKOUT_KEY)
+    if (!raw) return false
+    const pending = JSON.parse(raw) as { cartId?: string; at?: number }
+    if (!pending.cartId || Date.now() - (pending.at ?? 0) > PENDING_CHECKOUT_MAX_AGE_MS) {
+      window.localStorage.removeItem(PENDING_CHECKOUT_KEY)
+      return false
+    }
+    const response = await fetch('/api/checkout/status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cartId: pending.cartId }),
+      signal: AbortSignal.timeout(4000),
+    })
+    const { completed } = (await response.json()) as { completed?: boolean }
+    if (completed) window.localStorage.removeItem(PENDING_CHECKOUT_KEY)
+    return Boolean(completed)
+  } catch {
+    return false
+  }
+}
+
 /**
- * Katalog API yanıtına göre sepet satırlarını eşler / geçersizleri atar.
+ * Güncel kataloga göre sepet satırlarını eşler / geçersizleri atar.
  * Shopify variant GID değişince handle ile yeniden bağlar.
  */
 function reconcileLinesWithCatalog(lines: CartLine[], catalog: Product[]): CartLine[] {
@@ -109,39 +144,39 @@ function reconcileLinesWithCatalog(lines: CartLine[], catalog: Product[]): CartL
 
 /** Sepet provider: persist, drawer state, add/remove/update/clear. */
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { products: catalog } = useCatalog()
   const [lines, setLines] = useState<CartLine[]>([])
   const [hydrated, setHydrated] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [pulseKey, setPulseKey] = useState(0)
   const [lastAddedVariantId, setLastAddedVariantId] = useState<string | null>(null)
 
+  /** Depolanmış sepeti güncel katalogla hizalar; ödemesi biten sepeti boşaltır. */
   useEffect(() => {
-    const stored = readStoredLines()
     let cancelled = false
 
-    /** Depolanmış sepeti katalogla hizalar; API yoksa olduğu gibi yükler. */
     async function hydrateCart() {
-      try {
-        const response = await fetch('/api/catalog')
-        if (!response.ok) throw new Error('catalog unavailable')
-        const data = (await response.json()) as { products?: Product[] }
-        const catalog = Array.isArray(data.products) ? data.products : []
-        if (!cancelled) {
-          setLines(catalog.length > 0 ? reconcileLinesWithCatalog(stored, catalog) : stored)
-          setHydrated(true)
-        }
-      } catch {
-        if (!cancelled) {
-          setLines(stored)
-          setHydrated(true)
-        }
-      }
+      const completed = await isPendingCheckoutCompleted()
+      if (cancelled) return
+      setLines(completed ? [] : reconcileLinesWithCatalog(readStoredLines(), catalog))
+      setHydrated(true)
     }
 
     void hydrateCart()
     return () => {
       cancelled = true
     }
+    // Yalnızca ilk yüklemede çalışır.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /** Ödeme sayfasından tarayıcının geri tuşuyla dönüldüğünde durumu yeniden kontrol eder. */
+  useEffect(() => {
+    async function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted && (await isPendingCheckoutCompleted())) setLines([])
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
   }, [])
 
   useEffect(() => {
@@ -203,7 +238,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     () => ({
       lines,
       count: lines.reduce((total, line) => total + line.quantity, 0),
-      subtotal: cartSubtotal(lines),
+      subtotal: cartSubtotal(lines, catalog),
       hydrated,
       isOpen,
       pulseKey,
@@ -216,7 +251,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       update,
       clear,
     }),
-    [lines, hydrated, isOpen, pulseKey, lastAddedVariantId, openCart, closeCart, toggleCart, add, remove, update, clear],
+    [lines, catalog, hydrated, isOpen, pulseKey, lastAddedVariantId, openCart, closeCart, toggleCart, add, remove, update, clear],
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

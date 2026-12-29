@@ -1881,14 +1881,14 @@ export function filterVisibleProducts(catalog: Product[]): Product[] {
 export const visibleProducts = filterVisibleProducts(products)
 
 /** Handle ile ürün bulur; yoksa null döner. */
-export function getProduct(handle: string): Product | null {
-  return products.find((product) => product.handle === handle) ?? null
+export function getProduct(handle: string, catalog: Product[] = products): Product | null {
+  return catalog.find((product) => product.handle === handle) ?? null
 }
 
 /** Ürünün ilişkili / cross-sell listesini döner (gizli ürünler hariç). */
-export function getRelatedProducts(product: Product): Product[] {
+export function getRelatedProducts(product: Product, catalog: Product[] = products): Product[] {
   return product.relatedHandles
-    .map((handle) => getProduct(handle))
+    .map((handle) => getProduct(handle, catalog))
     .filter((item): item is Product => item !== null && isProductVisible(item.handle))
 }
 
@@ -1905,10 +1905,13 @@ export type CrossSellOffer = {
 }
 
 /** Cross-sell add-on listesini ürün + neden metniyle döner (gizli ürünler hariç). */
-export function getCrossSellOffers(product: Product): CrossSellOffer[] {
+export function getCrossSellOffers(
+  product: Product,
+  catalog: Product[] = products,
+): CrossSellOffer[] {
   return product.crossSells
     .map((entry) => {
-      const offer = getProduct(entry.handle)
+      const offer = getProduct(entry.handle, catalog)
       if (!offer || !isProductVisible(offer.handle)) return null
       return { product: offer, reason: entry.reason }
     })
@@ -1931,8 +1934,11 @@ export type ResolvedVariant = {
 }
 
 /** Variant GID ile ürün + varyant çözümler. */
-export function findVariantById(variantId: string): ResolvedVariant | null {
-  for (const product of products) {
+export function findVariantById(
+  variantId: string,
+  catalog: Product[] = products,
+): ResolvedVariant | null {
+  for (const product of catalog) {
     const variant = product.variants.find((item) => item.id === variantId)
     if (variant) {
       return { product, variant }
@@ -1945,14 +1951,14 @@ export function findVariantById(variantId: string): ResolvedVariant | null {
  * Sepet satırını çözümler: önce variantId, yoksa handle ile varsayılan varyant.
  * Shopify merge sonrası GID’ler değişince eski/yeni ID uyumsuzluğunu yumuşatır.
  */
-export function resolveCartLine(line: {
-  variantId: string
-  handle?: string
-}): ResolvedVariant | null {
-  const byId = findVariantById(line.variantId)
+export function resolveCartLine(
+  line: { variantId: string; handle?: string },
+  catalog: Product[] = products,
+): ResolvedVariant | null {
+  const byId = findVariantById(line.variantId, catalog)
   if (byId) return byId
   if (!line.handle) return null
-  const product = getProduct(line.handle)
+  const product = getProduct(line.handle, catalog)
   if (!product) return null
   return { product, variant: defaultVariant(product) }
 }
@@ -2000,10 +2006,11 @@ export function quantitySavingsAmount(price: Money, quantity: number): Money {
 /** Sepet satırlarından ara toplam hesaplar (miktar indirimli). */
 export function cartSubtotal(
   lines: { variantId: string; quantity: number; handle?: string }[],
+  catalog: Product[] = products,
 ): Money {
   return lines.reduce(
     (sum, line) => {
-      const resolved = resolveCartLine(line)
+      const resolved = resolveCartLine(line, catalog)
       if (!resolved) return sum
       return addMoney(sum, lineTotal(resolved.variant.price, line.quantity))
     },

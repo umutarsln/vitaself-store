@@ -4,12 +4,59 @@ import { isLang } from '@/lib/i18n/config'
 import type { CheckoutOrder, CheckoutPayload } from '@/lib/orders'
 import {
   addMoney,
-  cartSubtotal,
   copy,
   lineTotal,
   shippingForSubtotal,
 } from '@/lib/products'
-import { createShopifyCheckout, isShopifyConfigured } from '@/lib/shopify'
+import { createShopifyCheckout, isShopifyConfigured, loadCommerce } from '@/lib/shopify'
+import { OutOfStockError } from '@/lib/shopify/checkout'
+
+const MAX_LINES = 50
+const MAX_QUANTITY = 99
+
+/** Sepeti Shopify'a yazar; iletişim, adres ve ödeme Shopify sayfasında alınır. */
+async function handleShopifyCheckout(body: unknown) {
+  const { lines, notes } = (body ?? {}) as { lines?: unknown; notes?: unknown }
+  if (!Array.isArray(lines) || lines.length === 0 || lines.length > MAX_LINES) {
+    return NextResponse.json({ error: 'Invalid checkout payload', code: 'invalid' }, { status: 400 })
+  }
+
+  const commerce = await loadCommerce({ fresh: true })
+  if (!commerce) {
+    return NextResponse.json({ error: 'Shopify unavailable', code: 'unavailable' }, { status: 502 })
+  }
+
+  const quantities = new Map<string, number>()
+  for (const line of lines as Array<{ variantId?: unknown; handle?: unknown; quantity?: unknown }>) {
+    const live =
+      (typeof line?.handle === 'string' && Object.hasOwn(commerce, line.handle)
+        ? commerce[line.handle]
+        : undefined) ?? Object.values(commerce).find((entry) => entry.variantId === line?.variantId)
+    const quantity = Math.floor(Number(line?.quantity))
+
+    if (!live?.availableForSale) {
+      return NextResponse.json({ error: 'Out of stock', code: 'stock' }, { status: 409 })
+    }
+    if (!(quantity >= 1 && quantity <= MAX_QUANTITY)) {
+      return NextResponse.json({ error: 'Invalid quantity', code: 'invalid' }, { status: 400 })
+    }
+    quantities.set(live.variantId, (quantities.get(live.variantId) ?? 0) + quantity)
+  }
+
+  try {
+    const checkout = await createShopifyCheckout({
+      lines: [...quantities].map(([variantId, quantity]) => ({ variantId, quantity })),
+      notes: typeof notes === 'string' ? notes.slice(0, 1000) : undefined,
+    })
+    return NextResponse.json(checkout)
+  } catch (error) {
+    if (error instanceof OutOfStockError) {
+      return NextResponse.json({ error: 'Out of stock', code: 'stock' }, { status: 409 })
+    }
+    console.error('[shopify] checkout:', error instanceof Error ? error.message : error)
+    return NextResponse.json({ error: 'Checkout failed', code: 'unavailable' }, { status: 502 })
+  }
+}
 
 /** Sipariş kimliği üretir. */
 function createOrderId() {
@@ -38,8 +85,8 @@ function validatePayload(body: unknown): body is CheckoutPayload {
 
 /**
  * Checkout API.
- * Shopify yapılandırılmışsa cartCreate ile hosted checkout URL döner.
- * Aksi halde katalog doğrulamalı mock sipariş üretir.
+ * Shopify yapılandırılmışsa sepet oluşturup Shopify ödeme sayfasının URL'sini döner.
+ * Aksi halde (yalnızca geliştirmede) katalog doğrulamalı mock sipariş üretir.
  */
 export async function POST(request: Request) {
   let body: unknown
@@ -47,6 +94,13 @@ export async function POST(request: Request) {
     body = await request.json()
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+  }
+
+  if (isShopifyConfigured()) return handleShopifyCheckout(body)
+
+  // Mock ödeme yalnızca geliştirme içindir; canlıda sahte sipariş üretilmez.
+  if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json({ error: 'Checkout is not configured', code: 'unavailable' }, { status: 503 })
   }
 
   if (!validatePayload(body)) {
@@ -90,54 +144,12 @@ export async function POST(request: Request) {
     })
   }
 
-  const linesWithHandles = body.lines.map((line, index) => ({
-    ...line,
-    handle:
-      line.handle ??
-      catalog.find((product) =>
-        product.variants.some((variant) => variant.id === line.variantId),
-      )?.handle,
-  }))
-
   const subtotal = resolvedLines.reduce(
     (sum, line) => addMoney(sum, line.lineTotal),
     { usd: 0, try: 0 },
   )
   const shipping = shippingForSubtotal(subtotal)
   const total = addMoney(subtotal, shipping)
-
-  if (isShopifyConfigured()) {
-    try {
-      const shopifyCheckout = await createShopifyCheckout({
-        lines: linesWithHandles,
-        customer: body.customer,
-        shippingAddress: body.shippingAddress,
-        notes: body.notes,
-      })
-
-      const order: CheckoutOrder = {
-        id: createOrderId(),
-        createdAt: new Date().toISOString(),
-        status: 'pending',
-        paymentMethod: body.paymentMethod,
-        customer: body.customer,
-        shippingAddress: body.shippingAddress,
-        lines: resolvedLines,
-        subtotal,
-        shipping,
-        total,
-        currency: lang === 'tr' ? 'TRY' : 'USD',
-        notes: body.notes,
-        shopifyCheckoutUrl: shopifyCheckout.checkoutUrl,
-        mode: 'shopify',
-      }
-
-      return NextResponse.json({ order })
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Shopify checkout failed'
-      return NextResponse.json({ error: message }, { status: 502 })
-    }
-  }
 
   const order: CheckoutOrder = {
     id: createOrderId(),

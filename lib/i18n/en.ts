@@ -263,6 +263,7 @@ export const en = {
     trust: ['Third-party tested', 'GMP pharmaceutical', 'Transparent doses'],
   },
   pdp: {
+    soldOut: 'Sold out',
     back: 'All formulas',
     add: 'Add to cart',
     added: 'Added to cart',
@@ -385,6 +386,15 @@ export const en = {
       cardNumber: 'Card number',
       cardExpiry: 'Expiry',
       cardCvc: 'CVC',
+    },
+    shopify: {
+      body: 'Review your cart. You will enter contact, delivery and payment details on Shopify’s secure checkout in the next step.',
+      continue: 'Continue to secure checkout',
+      redirecting: 'Redirecting…',
+      note: 'Shipping and any discounts are finalised at checkout.',
+      confirmAmount: 'Subtotal at checkout: {amount}. You will be charged this amount, excluding shipping.',
+      outOfStock: 'An item in your cart is sold out or not available in that quantity. Reduce the quantity and try again.',
+      unavailable: 'Checkout is unavailable right now. Please try again shortly.',
     },
     errors: {
       card: 'Enter a valid card number, expiry, and CVC to continue.',

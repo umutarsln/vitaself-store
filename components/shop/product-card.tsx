@@ -26,7 +26,7 @@ export function ProductCard({ product }: ProductCardProps) {
   function handleAdd(e: React.MouseEvent) {
     e.preventDefault()
     e.stopPropagation()
-    if (added) return
+    if (added || !variant.availableForSale) return
     add(variant.id, 1, { handle: product.handle })
     setAdded(true)
     window.setTimeout(() => setAdded(false), 2000)
@@ -74,7 +74,8 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={handleAdd}
-            className={`text-background mt-auto flex w-full shrink-0 items-center justify-center gap-2 rounded-xl py-2.5 pt-3 text-xs tracking-wide transition-colors duration-200 active:scale-[0.98] ${
+            disabled={!variant.availableForSale}
+            className={`text-background mt-auto flex w-full shrink-0 items-center justify-center gap-2 rounded-xl py-2.5 pt-3 text-xs tracking-wide transition-colors duration-200 active:scale-[0.98] disabled:opacity-50 ${
               added ? 'bg-positive' : 'bg-foreground'
             }`}
           >
@@ -83,6 +84,8 @@ export function ProductCard({ product }: ProductCardProps) {
                 <Check className="size-3.5" strokeWidth={2} />
                 {d.pdp.added}
               </span>
+            ) : !variant.availableForSale ? (
+              d.pdp.soldOut
             ) : (
               <span className="flex items-center gap-1.5">
                 <ShoppingBag className="size-3.5" strokeWidth={1.6} />

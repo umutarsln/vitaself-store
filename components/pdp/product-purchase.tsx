@@ -7,6 +7,7 @@ import { CrossSellPrompt } from '@/components/pdp/cross-sell-prompt'
 import { ShippingDeadline } from '@/components/pdp/shipping-deadline'
 import { Eyebrow, Reveal } from '@/components/reveal'
 import { useCart } from '@/lib/cart'
+import { useCatalog } from '@/lib/catalog-context'
 import { useLanguage } from '@/lib/i18n'
 import {
   FREE_SHIPPING_THRESHOLD,
@@ -33,6 +34,7 @@ type ProductPurchaseProps = {
 /** PDP satın alma paneli: miktar, cross-sell, kargo eşiği, sepete ekle. */
 export function ProductPurchase({ product }: ProductPurchaseProps) {
   const { d, lang, price } = useLanguage()
+  const { products } = useCatalog()
   const { add } = useCart()
   const variant = defaultVariant(product)
   const [quantity, setQuantity] = useState<(typeof quantityOptions)[number]>(1)
@@ -68,10 +70,11 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
 
   /** Ana ürün + seçili cross-sell'leri sepete ekler ve prompt açar. */
   function handleAdd() {
+    if (!variant.availableForSale) return
     add(variant.id, quantity, { handle: product.handle })
     for (const handle of crossSellHandles) {
-      const offer = getProduct(handle)
-      if (!offer) continue
+      const offer = getProduct(handle, products)
+      if (!offer || !defaultVariant(offer).availableForSale) continue
       add(defaultVariant(offer).id, 1, { handle: offer.handle })
     }
     setAdded(true)
@@ -152,7 +155,8 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
           <button
             type="button"
             onClick={handleAdd}
-            className={`text-background shadow-soft hover:shadow-float inline-flex h-13 min-w-40 items-center justify-center rounded-full px-9 text-sm tracking-wide transition-colors duration-200 ${
+            disabled={!variant.availableForSale}
+            className={`text-background shadow-soft hover:shadow-float inline-flex h-13 min-w-40 items-center justify-center rounded-full px-9 text-sm tracking-wide transition-colors duration-200 disabled:opacity-50 ${
               added ? 'bg-positive' : 'bg-foreground'
             }`}
           >
@@ -161,8 +165,10 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
                 <Check className="size-4" strokeWidth={1.8} />
                 {d.pdp.added}
               </span>
-            ) : (
+            ) : variant.availableForSale ? (
               d.pdp.add
+            ) : (
+              d.pdp.soldOut
             )}
           </button>
         </div>

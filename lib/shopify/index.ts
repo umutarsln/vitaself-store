@@ -1,3 +1,3 @@
 export { isShopifyConfigured, getShopifyConfig } from '@/lib/shopify/config'
-export { createShopifyCheckout } from '@/lib/shopify/checkout'
-export { loadMergedCatalog, getMergedProduct, resolveShopifyVariantId } from '@/lib/shopify/products'
+export { createShopifyCheckout, isShopifyCartCompleted } from '@/lib/shopify/checkout'
+export { loadCommerce, loadMergedCatalog } from '@/lib/shopify/products'

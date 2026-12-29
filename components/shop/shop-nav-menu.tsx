@@ -4,8 +4,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { useCatalog } from '@/lib/catalog-context'
 import { useLanguage } from '@/lib/i18n'
-import { copy, defaultVariant, visibleProducts } from '@/lib/products'
+import { copy, defaultVariant } from '@/lib/products'
 
 /** Dropdown önizlemesinde gösterilen ürün sayısı (setler hariç). */
 const MENU_PREVIEW_COUNT = 9
@@ -18,6 +19,7 @@ type ShopNavMenuProps = {
 /** Header ürünler menüsü — hover ile minimal dropdown, tıklayınca /products. */
 export function ShopNavMenu({ onNavigate }: ShopNavMenuProps) {
   const { d, lang, price } = useLanguage()
+  const { visible } = useCatalog()
   const [open, setOpen] = useState(false)
   const closeTimer = useRef<number | null>(null)
 
@@ -63,7 +65,7 @@ export function ShopNavMenu({ onNavigate }: ShopNavMenuProps) {
         >
             <div className="bg-card/95 shadow-soft border-border/60 w-[min(34rem,calc(100vw-2rem))] rounded-2xl border p-3 backdrop-blur-xl">
               <ul className="grid grid-cols-3 gap-2">
-                {visibleProducts.slice(0, MENU_PREVIEW_COUNT).map((product) => {
+                {visible.slice(0, MENU_PREVIEW_COUNT).map((product) => {
                   const variant = defaultVariant(product)
                   return (
                     <li key={product.handle}>

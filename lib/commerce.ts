@@ -1,0 +1,56 @@
+import { products as staticProducts, type Product } from '@/lib/products'
+
+/** Shopify'dan gelen ticari veri: fiyat, satışa uygunluk ve gerçek ID'ler. */
+export type CommerceEntry = {
+  productId: string
+  variantId: string
+  priceTry: number
+  compareAtTry: number | null
+  availableForSale: boolean
+  /** Shopify'daki (Türkçe) açıklama; boşsa statik metin kullanılır. */
+  descriptionTr: string | null
+}
+
+export type CommerceMap = Record<string, CommerceEntry>
+
+/**
+ * Statik içeriğin (metin, görsel, çeviri) üzerine Shopify ticari verisini yazar.
+ * `commerce` null ise Shopify okunamamış demektir ve statik katalog döner.
+ * Shopify'da yayında olmayan ürün satışa kapalı gösterilir.
+ */
+export function applyCommerce(commerce: CommerceMap | null): Product[] {
+  if (!commerce) return staticProducts
+
+  return staticProducts.map((product) => {
+    const live = commerce[product.handle]
+    const [first, ...rest] = product.variants
+
+    if (!live) {
+      return {
+        ...product,
+        variants: product.variants.map((variant) => ({ ...variant, availableForSale: false })),
+      }
+    }
+
+    return {
+      ...product,
+      id: live.productId,
+      description: live.descriptionTr
+        ? { ...product.description, tr: live.descriptionTr }
+        : product.description,
+      variants: [
+        {
+          ...first,
+          id: live.variantId,
+          availableForSale: live.availableForSale,
+          price: { ...first.price, try: live.priceTry },
+          compareAtPrice:
+            live.compareAtTry !== null && live.compareAtTry > live.priceTry
+              ? { usd: first.compareAtPrice?.usd ?? first.price.usd, try: live.compareAtTry }
+              : null,
+        },
+        ...rest,
+      ],
+    }
+  })
+}

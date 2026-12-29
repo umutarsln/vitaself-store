@@ -3,6 +3,7 @@
 import { Check, ShoppingBag } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useCart } from '@/lib/cart'
+import { useCatalog } from '@/lib/catalog-context'
 import { useLanguage } from '@/lib/i18n'
 import { copy, resolveCartLine } from '@/lib/products'
 
@@ -10,6 +11,7 @@ import { copy, resolveCartLine } from '@/lib/products'
 export function CartToast() {
   const { pulseKey, lastAddedVariantId, lines, openCart } = useCart()
   const { d, lang } = useLanguage()
+  const { products } = useCatalog()
   const [visible, setVisible] = useState(false)
   const [label, setLabel] = useState('')
 
@@ -19,16 +21,16 @@ export function CartToast() {
 
     const line = lines.find((item) => item.variantId === lastAddedVariantId)
     const resolved = line
-      ? resolveCartLine(line)
+      ? resolveCartLine(line, products)
       : lastAddedVariantId
-        ? resolveCartLine({ variantId: lastAddedVariantId })
+        ? resolveCartLine({ variantId: lastAddedVariantId }, products)
         : null
     setLabel(resolved ? copy(resolved.product.title, lang) : d.cart.addedToast)
     setVisible(true)
 
     const timer = window.setTimeout(() => setVisible(false), 2800)
     return () => window.clearTimeout(timer)
-  }, [pulseKey, lastAddedVariantId, lines, lang, d.cart.addedToast])
+  }, [pulseKey, lastAddedVariantId, lines, lang, products, d.cart.addedToast])
 
   /** Toast tıklanınca sepet drawer'ını açar. */
   function handleOpenCart() {

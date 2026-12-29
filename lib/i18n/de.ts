@@ -263,6 +263,7 @@ export const de = {
     trust: ['Unabhängig geprüft', 'GMP-pharmazeutisch', 'Transparente Dosierungen'],
   },
   pdp: {
+    soldOut: 'Ausverkauft',
     back: 'Alle Formeln',
     add: 'In den Warenkorb',
     added: 'Zum Warenkorb hinzugefügt',
@@ -385,6 +386,15 @@ export const de = {
       cardNumber: 'Kartennummer',
       cardExpiry: 'Ablaufdatum',
       cardCvc: 'CVC',
+    },
+    shopify: {
+      body: 'Prüfen Sie Ihren Warenkorb. Kontakt-, Liefer- und Zahlungsdaten geben Sie im nächsten Schritt auf der sicheren Shopify-Kasse ein.',
+      continue: 'Weiter zur sicheren Kasse',
+      redirecting: 'Weiterleitung…',
+      note: 'Versand und etwaige Rabatte werden an der Kasse endgültig berechnet.',
+      confirmAmount: 'Zwischensumme an der Kasse: {amount}. Dieser Betrag wird zuzüglich Versand berechnet.',
+      outOfStock: 'Ein Artikel ist ausverkauft oder nicht in dieser Menge verfügbar. Bitte reduzieren Sie die Menge.',
+      unavailable: 'Die Kasse ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.',
     },
     errors: {
       card: 'Geben Sie eine gültige Kartennummer, ein Ablaufdatum und einen CVC ein, um fortzufahren.',

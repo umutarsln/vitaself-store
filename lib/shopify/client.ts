@@ -12,6 +12,7 @@ type StorefrontResponse<T> = {
 export async function storefrontFetch<T>(
   query: string,
   variables?: Record<string, unknown>,
+  cache?: { revalidate: number },
 ): Promise<T> {
   const { storeDomain, storefrontToken, apiVersion } = getShopifyConfig()
 
@@ -25,10 +26,14 @@ export async function storefrontFetch<T>(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Shopify-Storefront-Access-Token': storefrontToken,
+        // Headless kanalının özel (private) token'ı shpat_ ile başlar ve ayrı header ister.
+        ...(storefrontToken.startsWith('shpat_')
+          ? { 'Shopify-Storefront-Private-Token': storefrontToken }
+          : { 'X-Shopify-Storefront-Access-Token': storefrontToken }),
       },
       body: JSON.stringify({ query, variables }),
-      cache: 'no-store',
+      ...(cache ? { next: { revalidate: cache.revalidate } } : { cache: 'no-store' as const }),
+      signal: AbortSignal.timeout(8000),
     },
   )
 

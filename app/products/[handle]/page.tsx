@@ -66,7 +66,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
   return (
     <>
-      <ProductJsonLd handle={product.handle} />
+      <ProductJsonLd product={product} />
       <DocumentLang
         titles={{
           en: `${product.title.en} — Vitaself`,

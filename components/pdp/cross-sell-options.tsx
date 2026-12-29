@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { Check } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
+import { useCatalog } from '@/lib/catalog-context'
 import { useLanguage } from '@/lib/i18n'
 import {
   copy,
@@ -21,7 +22,10 @@ type CrossSellOptionsProps = {
 /** PDP satın alma paneli içi cross-sell checkbox seçenekleri. */
 export function CrossSellOptions({ product, selectedHandles, onChange }: CrossSellOptionsProps) {
   const { d, lang, price } = useLanguage()
-  const offers = getCrossSellOffers(product)
+  const { products } = useCatalog()
+  const offers = getCrossSellOffers(product, products).filter(
+    (offer) => defaultVariant(offer.product).availableForSale,
+  )
 
   if (offers.length === 0) {
     return null

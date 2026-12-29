@@ -263,6 +263,7 @@ export const tr = {
     trust: ['Bağımsız laboratuvar', 'GMP ilaç tesisi', 'Şeffaf dozlar'],
   },
   pdp: {
+    soldOut: 'Tükendi',
     back: 'Tüm formüller',
     add: 'Sepete ekle',
     added: 'Sepete eklendi',
@@ -385,6 +386,15 @@ export const tr = {
       cardNumber: 'Kart numarası',
       cardExpiry: 'Son kullanma',
       cardCvc: 'CVC',
+    },
+    shopify: {
+      body: 'Sepetinizi kontrol edin. İletişim, teslimat ve ödeme bilgilerini bir sonraki adımda güvenli Shopify ödeme sayfasında gireceksiniz.',
+      continue: 'Güvenli ödemeye geç',
+      redirecting: 'Yönlendiriliyor…',
+      note: 'Kargo ve varsa indirimler ödeme sayfasında kesinleşir.',
+      confirmAmount: 'Ödeme sayfasındaki ara toplam: {amount}. Tahsilat bu tutar üzerinden, kargo hariç yapılır.',
+      outOfStock: 'Sepetinizdeki bir ürün tükendi veya istediğiniz adette stok yok. Miktarı azaltıp yeniden deneyin.',
+      unavailable: 'Ödeme şu an kullanılamıyor. Lütfen biraz sonra yeniden deneyin.',
     },
     errors: {
       card: 'Devam etmek için geçerli kart numarası, son kullanma ve CVC girin.',

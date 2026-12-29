@@ -8,8 +8,10 @@ import { ClarityScript } from '@/components/clarity-script'
 import { DocumentLang } from '@/components/document-lang'
 import { PageTransition } from '@/components/page-transition'
 import { CartProvider } from '@/lib/cart'
+import { CatalogProvider } from '@/lib/catalog-context'
 import { LanguageProvider } from '@/lib/i18n'
 import { resolveLang } from '@/lib/i18n/config'
+import { isShopifyConfigured, loadCommerce } from '@/lib/shopify'
 import { absoluteUrl, siteConfig } from '@/lib/site'
 import './globals.css'
 
@@ -122,6 +124,7 @@ export default async function RootLayout({
 }>) {
   const cookieStore = await cookies()
   const initialLang = resolveLang(cookieStore.get('vitaself-lang')?.value)
+  const commerce = await loadCommerce()
 
   return (
     <html
@@ -130,12 +133,14 @@ export default async function RootLayout({
     >
       <body className="font-sans antialiased">
         <LanguageProvider initialLang={initialLang}>
-          <CartProvider>
-            <DocumentLang />
-            <PageTransition>{children}</PageTransition>
-            <CartDrawer />
-            <CartToast />
-          </CartProvider>
+          <CatalogProvider commerce={commerce} shopify={isShopifyConfigured()}>
+            <CartProvider>
+              <DocumentLang />
+              <PageTransition>{children}</PageTransition>
+              <CartDrawer />
+              <CartToast />
+            </CartProvider>
+          </CatalogProvider>
         </LanguageProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
         <ClarityScript />

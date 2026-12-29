@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useCart } from '@/lib/cart'
+import { useCatalog } from '@/lib/catalog-context'
 import { useLanguage } from '@/lib/i18n'
 import { useFocusTrap } from '@/lib/use-focus-trap'
 import {
@@ -20,6 +21,7 @@ import {
 /** Global sepet drawer’ı — satır düzenleme, kargo eşiği, checkout CTA. */
 export function CartDrawer() {
   const { d, lang, price } = useLanguage()
+  const { products } = useCatalog()
   const { lines, count, subtotal, isOpen, closeCart, update, remove, hydrated, lastAddedVariantId } =
     useCart()
   const panelRef = useRef<HTMLElement>(null)
@@ -123,7 +125,7 @@ export function CartDrawer() {
               ) : (
                 <ul className="flex flex-col gap-5">
                   {lines.map((line) => {
-                    const resolved = resolveCartLine(line)
+                    const resolved = resolveCartLine(line, products)
                     if (!resolved) return null
                     const { product, variant } = resolved
                     return (
@@ -163,6 +165,9 @@ export function CartDrawer() {
                               {price(lineTotal(variant.price, line.quantity))}
                             </p>
                           </div>
+                          {!variant.availableForSale && (
+                            <p className="text-destructive mt-1 text-xs">{d.pdp.soldOut}</p>
+                          )}
 
                           <div className="mt-3 flex items-center justify-between gap-3">
                             <div className="border-border inline-flex items-center rounded-full border">
