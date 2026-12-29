@@ -457,8 +457,9 @@ export const tr = {
     legal: [
       { label: 'Gizlilik', href: '/legal/privacy' },
       { label: 'Koşullar', href: '/legal/terms' },
-      { label: 'Mesafeli satış', href: '/legal/distance-sales' },
-      { label: 'Kargo ve iade', href: '/legal/shipping' },
+      { label: 'Mesafeli satış sözleşmesi', href: '/legal/distance-sales' },
+      { label: 'Teslimat ve kargo', href: '/legal/shipping' },
+      { label: 'İptal ve iade', href: '/legal/shipping#iptal-iade' },
       { label: 'Çerez tercihleri', href: '/legal/cookies' },
     ],
     rights: 'Tüm hakları saklıdır.',

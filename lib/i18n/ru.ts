@@ -457,8 +457,9 @@ export const ru = {
     legal: [
       { label: 'Конфиденциальность', href: '/legal/privacy' },
       { label: 'Условия', href: '/legal/terms' },
-      { label: 'Дистанционная продажа', href: '/legal/distance-sales' },
-      { label: 'Доставка и возврат', href: '/legal/shipping' },
+      { label: 'Договор дистанционной продажи', href: '/legal/distance-sales' },
+      { label: 'Доставка', href: '/legal/shipping' },
+      { label: 'Отмена и возврат', href: '/legal/shipping#iptal-iade' },
       { label: 'Настройки cookie', href: '/legal/cookies' },
     ],
     rights: 'Все права защищены.',

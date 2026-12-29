@@ -15,14 +15,15 @@ export default function ShippingPage() {
     <ContentPageShell
       eyebrowEn="Legal"
       eyebrowTr="Yasal"
-      titleEn="Shipping & returns"
-      titleTr="Kargo ve iade"
+      titleEn="Shipping, cancellations & returns"
+      titleTr="Teslimat, iptal ve iade"
     >
       <LegalContent
         tr={
           <>
             <p className="text-foreground/90">
-              Son güncelleme: Eylül 2026. Teslimat ve iade süreçleri aşağıda özetlenmiştir.
+              Son güncelleme: Eylül 2026. Teslimat, iptal ve iade süreçleri aşağıda
+              özetlenmiştir.
             </p>
 
             <LegalSection title="Teslimat">
@@ -47,6 +48,22 @@ export default function ShippingPage() {
                 </li>
                 <li>Uluslararası siparişler şu an kabul edilmemektedir.</li>
               </ul>
+            </LegalSection>
+
+            <LegalSection id="iptal-iade" title="Sipariş iptali">
+              <p>
+                Siparişinizi kargoya verilmeden önce iptal edebilirsiniz. İptal talebinizi{' '}
+                <a
+                  href={`mailto:${seller.emails.support}`}
+                  className="text-foreground underline-offset-4 hover:underline"
+                >
+                  {seller.emails.support}
+                </a>{' '}
+                adresine sipariş numaranızla yazın. İptal edilen siparişte ödediğiniz tutarın tamamı,
+                kargo ücreti dahil, ödeme yaptığınız karta iade edilir. İadenin hesabınıza yansıma
+                süresi bankanıza göre değişir. Kargoya verilmiş siparişlerde aşağıdaki cayma ve iade
+                kuralları uygulanır.
+              </p>
             </LegalSection>
 
             <LegalSection title="İade — genel kural">
@@ -93,7 +110,7 @@ export default function ShippingPage() {
                   {seller.emails.support}
                 </a>{' '}
                 adresine sipariş numaranızla iletin. Onay e-postasından sonra ürün, orijinal dış
-                ambalajında ve faturasıyla {seller.fullAddress} adresine gönderilir. İade kargo
+                ambalajında ve faturasıyla bu e-postada bildirilen iade adresine gönderilir. İade kargo
                 ücreti, iade nedenine göre tarafımızca veya müşteri tarafından karşılanır; detay
                 onay e-postasında belirtilir.
               </p>
@@ -128,6 +145,21 @@ export default function ShippingPage() {
                 </li>
                 <li>International orders are not accepted at this time.</li>
               </ul>
+            </LegalSection>
+
+            <LegalSection id="iptal-iade" title="Order cancellation">
+              <p>
+                You can cancel your order before it is shipped. Send your cancellation request to{' '}
+                <a
+                  href={`mailto:${seller.emails.support}`}
+                  className="text-foreground underline-offset-4 hover:underline"
+                >
+                  {seller.emails.support}
+                </a>{' '}
+                with your order number. For cancelled orders the full amount paid, including
+                shipping, is refunded to the card you paid with. How soon the refund appears depends
+                on your bank. Once an order has shipped, the withdrawal and return rules below apply.
+              </p>
             </LegalSection>
 
             <LegalSection title="Returns — general rule">
@@ -173,7 +205,7 @@ export default function ShippingPage() {
                   {seller.emails.support}
                 </a>{' '}
                 with your order number. After the approval email, ship the item in original outer
-                packaging with the invoice to {seller.fullAddress}. Return shipping costs depend on
+                packaging with the invoice to the return address given in that email. Return shipping costs depend on
                 the reason for return and will be stated in the approval email.
               </p>
             </LegalSection>

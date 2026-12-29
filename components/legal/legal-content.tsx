@@ -14,10 +14,17 @@ export function LegalContent({ tr, en }: LegalContentProps) {
   return <>{lang === 'tr' ? tr : en}</>
 }
 
-/** Yasal metin bölüm başlığı. */
-export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
+type LegalSectionProps = {
+  title: string
+  children: ReactNode
+  /** Menüden doğrudan bölüme gitmek için sayfa içi bağlantı. */
+  id?: string
+}
+
+/** Yasal metin bölümü. */
+export function LegalSection({ title, children, id }: LegalSectionProps) {
   return (
-    <section className="space-y-3">
+    <section id={id} className="scroll-mt-32 space-y-3">
       <h2 className="text-foreground text-base font-medium tracking-tight">{title}</h2>
       <div className="space-y-3">{children}</div>
     </section>

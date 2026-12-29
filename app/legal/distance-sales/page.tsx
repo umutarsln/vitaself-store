@@ -120,8 +120,8 @@ export default function DistanceSalesPage() {
 
             <LegalSection title="İade">
               <p>
-                Cayma veya onaylı iadede ürün, orijinal dış ambalajında ve faturasıyla{' '}
-                {seller.fullAddress} adresine gönderilir. Açılmamış üründe cayma halinde ürün bedeli
+                Cayma veya onaylı iadede ürün, orijinal dış ambalajında ve faturasıyla
+                satıcının onay e-postasında bildirdiği iade adresine gönderilir. Açılmamış üründe cayma halinde ürün bedeli
                 yasal süre içinde iade edilir; standart iade kargo bedeli alıcıya aittir (kanunun
                 aksi öngördüğü haller saklı). Hasarlı veya hatalı teslimatta süreç kargo ve iade
                 sayfasındaki kurallara tabidir.
@@ -238,7 +238,7 @@ export default function DistanceSalesPage() {
             <LegalSection title="Returns">
               <p>
                 For withdrawal or an approved return, send the item in original outer packaging with
-                the invoice to {seller.fullAddress}. For unopened goods the product price is refunded
+                the invoice to the return address given in the seller’s approval email. For unopened goods the product price is refunded
                 within statutory timeframes; standard return shipping is at the buyer’s expense
                 unless the law requires otherwise. Damaged or incorrect deliveries follow the
                 shipping and returns page.

@@ -10,7 +10,7 @@ export const seller = {
   legalName: 'Umut Arslan',
   /** Genel sayfalarda gösterilen kısa adres. */
   addressLine: 'Antalya, Türkiye',
-  /** Mesafeli satış sözleşmesi ve iade gönderimi için açık adres. */
+  /** Mesafeli satış sözleşmesindeki şirket adresi (iade adresi değildir). */
   fullAddress:
     'Yenidoğan Mah. 3079. Sok. No: 13, Yusuf Okur Apt. Kat: 1 Daire: 2, 07090 Antalya, Türkiye',
   city: 'Antalya',

@@ -457,8 +457,9 @@ export const de = {
     legal: [
       { label: 'Datenschutz', href: '/legal/privacy' },
       { label: 'AGB', href: '/legal/terms' },
-      { label: 'Fernabsatz', href: '/legal/distance-sales' },
-      { label: 'Versand & Rückgabe', href: '/legal/shipping' },
+      { label: 'Fernabsatzvertrag', href: '/legal/distance-sales' },
+      { label: 'Lieferung & Versand', href: '/legal/shipping' },
+      { label: 'Stornierung & Rückgabe', href: '/legal/shipping#iptal-iade' },
       { label: 'Cookie-Einstellungen', href: '/legal/cookies' },
     ],
     rights: 'Alle Rechte vorbehalten.',
